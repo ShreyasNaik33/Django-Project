@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Data Upload - VoltFlow{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    {% include "sidebar.html" with active_tab="data_upload" %}
+    
+    <main class="main-content">
+        <header class="dashboard-header">
+            <div>
+                <h1>Data Upload Studio</h1>
+                <p style="color: var(--text-secondary); margin-top: 5px;">
+                    Import historical consumption and custom telemetry logs
+                </p>
+            </div>
+            
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <div style="font-weight: 500;">{{ request.user.first_name|default:request.user.username }}</div>
+                    <div style="font-size: 0.8rem; color: var(--neon-green);">Sync online</div>
+                </div>
+                <div class="user-avatar" style="background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));">
+                    {{ request.user.first_name|default:request.user.username|make_list|first|upper }}
+                </div>
+            </div>
+        </header>
+
+        <div class="glass-panel" style="padding: 3rem; text-align: center; border: 2px dashed rgba(255, 255, 255, 0.2); margin-bottom: 2rem; transition: all 0.3s ease;">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--neon-blue)" stroke-width="1.5" style="margin-bottom: 1.5rem;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Drag & Drop Data Files</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Support for CSV, JSON, and XML format. Maximum file size 50MB.</p>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="input-group" style="max-width: 400px; margin: 0 auto 1.5rem auto;">
+                    <input type="file" name="data_file" class="input-field" style="padding: 0.5rem; background: rgba(0,0,0,0.2);">
+                </div>
+                <button type="submit" class="btn btn-outline" style="min-width: 200px;">
+                    Browse & Upload Files
+                </button>
+            </form>
+        </div>
+
+        <div class="glass-panel" style="padding: 2rem;">
+            <h3 style="margin-bottom: 1rem;">Recent Uploads</h3>
+            <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                    <span>grid_log_q3.csv</span>
+                    <span><span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--neon-green);">Processed</span></span>
+                    <span>Oct 12, 2026</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                    <span>sensor_batch_09.json</span>
+                    <span><span class="badge" style="background: rgba(139, 92, 246, 0.2); color: var(--neon-purple);">Validating</span></span>
+                    <span>Oct 14, 2026</span>
+                </div>
+            </div>
+        </div>
+        
+    </main>
+</div>
+{% endblock %}

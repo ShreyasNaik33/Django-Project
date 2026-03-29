@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Simulation - VoltFlow{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    {% include "sidebar.html" with active_tab="simulation" %}
+    
+    <main class="main-content">
+        <header class="dashboard-header">
+            <div>
+                <h1>Grid Simulation</h1>
+                <p style="color: var(--text-secondary); margin-top: 5px;">
+                    Test potential grid parameters and optimize distribution
+                </p>
+            </div>
+            
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <div style="font-weight: 500;">{{ request.user.first_name|default:request.user.username }}</div>
+                    <div style="font-size: 0.8rem; color: var(--neon-purple);">Simulator active</div>
+                </div>
+                <div class="user-avatar">
+                    {{ request.user.first_name|default:request.user.username|make_list|first|upper }}
+                </div>
+            </div>
+        </header>
+
+        <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1.5rem; color: var(--neon-blue);">Run New Simulation</h3>
+            
+            <form method="POST" action="{% url 'simulation' %}" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                {% csrf_token %}
+                <!-- Column 1 -->
+                <div>
+                    <div class="input-group">
+                        <label class="input-label">Temperature Baseline (°C)</label>
+                        <input type="range" name="temp" id="tempRange" min="15" max="40" value="{{ temp }}" class="input-field" style="padding: 0; cursor: pointer;" oninput="document.getElementById('tempVal').innerText = this.value + '°C'">
+                        <span id="tempVal" style="color: var(--neon-blue); font-weight: 600; display: block; margin-top: 0.5rem;">{{ temp }}°C</span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Grid Load Capacity (%)</label>
+                        <input type="range" name="capacity" id="capRange" min="50" max="150" value="{{ capacity }}" class="input-field" style="padding: 0; cursor: pointer;" oninput="document.getElementById('capVal').innerText = this.value + '%'">
+                        <span id="capVal" style="color: var(--neon-purple); font-weight: 600; display: block; margin-top: 0.5rem;">{{ capacity }}%</span>
+                    </div>
+                </div>
+                
+                <!-- Column 2 -->
+                <div>
+                    <div class="input-group">
+                        <label class="input-label">Solar Output Coefficient</label>
+                        <select name="solar" class="input-field">
+                            <option value="high" {% if solar == 'high' %}selected{% endif %}>High (Sunny / Summer)</option>
+                            <option value="medium" {% if solar == 'medium' %}selected{% endif %}>Medium (Partly Cloudy)</option>
+                            <option value="low" {% if solar == 'low' %}selected{% endif %}>Low (Overcast / Winter)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Peak Shift Strategy</label>
+                        <select name="strategy" class="input-field">
+                            <option value="aggressive" {% if strategy == 'aggressive' %}selected{% endif %}>Aggressive Pre-cooling</option>
+                            <option value="balanced" {% if strategy == 'balanced' %}selected{% endif %}>Balanced Efficiency</option>
+                            <option value="none" {% if strategy == 'none' %}selected{% endif %}>None (Baseline)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="grid-column: span 2;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                        <span class="live-indicator" style="background: white; width: 10px; height: 10px;"></span> 
+                        Start Simulation Sequence
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Simulation Results Placeholder -->
+        <div class="stats-grid">
+            <div class="stat-card glass-panel" style="border-top: 3px solid var(--neon-blue);">
+                <div class="stat-title">Estimated Peak Demand</div>
+                <div class="stat-value">{% if sim_run %}{{ peak_demand }}{% else %}--{% endif %} <span style="font-size: 1rem; color: var(--text-secondary);">kW</span></div>
+                <div class="stat-desc">{% if sim_run %}Calculated from active parameters{% else %}Awaiting simulation run{% endif %}</div>
+            </div>
+            <div class="stat-card glass-panel purple" style="border-top: 3px solid var(--neon-purple);">
+                <div class="stat-title">System Stability</div>
+                <div class="stat-value">{% if sim_run %}{{ system_stability }}{% else %}--{% endif %} <span style="font-size: 1rem; color: var(--text-secondary);">%</span></div>
+                <div class="stat-desc" style="color: var(--neon-purple);">{% if sim_run %}Simulated stability margin{% else %}Awaiting parameters{% endif %}</div>
+            </div>
+        </div>
+        
+    </main>
+</div>
+{% endblock %}

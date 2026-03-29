@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - VoltFlow{% endblock %}
+
+{% block content %}
+<div class="split-screen" style="height: 100vh;">
+    <div class="split-left">
+        <div class="split-left-content glass-panel" style="padding: 2.5rem;">
+            <div class="auth-logo">VoltFlow</div>
+            <h2 style="margin-bottom: 0.5rem;">Welcome back</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Sign in to your energy dashboard</p>
+
+            {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}" class="auth-form-container">
+                {% csrf_token %}
+                <div class="input-group">
+                    <label for="username" class="input-label">Email or Username</label>
+                    <input type="text" id="username" name="username" class="input-field" placeholder="Enter your email or username" required>
+                </div>
+                <div class="input-group">
+                    <label for="password" class="input-label">Password</label>
+                    <input type="password" id="password" name="password" class="input-field" placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign In</button>
+            </form>
+            
+            <p style="margin-top: 2rem; text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
+                Don't have an account? <a href="{% url 'signup' %}">Sign up for access</a>
+            </p>
+            
+            <form method="POST" action="{% url 'guest_login' %}" style="margin-top: 1.5rem; text-align: center;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline" style="width: 100%;">Sign In as Guest</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="split-right">
+        <div class="glass-panel" style="max-width: 500px; padding: 2.5rem; text-align: center; background: rgba(15, 23, 42, 0.75);">
+            <h3 style="font-size: 1.8rem; margin-bottom: 1rem; color: #fff;">Optimize Your Energy</h3>
+            <p style="color: var(--neon-blue); line-height: 1.6; font-size: 1.1rem;">
+                Advanced analytics and realtime forecasting to power a sustainable future.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

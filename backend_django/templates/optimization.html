@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Optimization - VoltFlow{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    {% include "sidebar.html" with active_tab="optimization" %}
+    
+    <main class="main-content">
+        <header class="dashboard-header">
+            <div>
+                <h1>System Optimization</h1>
+                <p style="color: var(--text-secondary); margin-top: 5px;">
+                    Fine-tune asset performance and schedule operations
+                </p>
+            </div>
+            
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <div style="font-weight: 500;">{{ request.user.first_name|default:request.user.username }}</div>
+                    <div style="font-size: 0.8rem; color: var(--neon-purple);">Tuning active</div>
+                </div>
+                <div class="user-avatar">
+                    {{ request.user.first_name|default:request.user.username|make_list|first|upper }}
+                </div>
+            </div>
+        </header>
+
+        <div class="recommendations-grid" style="margin-bottom: 2rem;">
+            <div class="rec-card glass-panel" style="border-left: 3px solid var(--neon-blue);">
+                <div class="rec-header">
+                    <span class="rec-title">Grid Balancing</span>
+                    <span class="badge" style="background: rgba(14, 165, 233, 0.2); color: var(--neon-blue);">Recommended</span>
+                </div>
+                <p class="rec-desc" style="margin-bottom: 1.5rem;">Shift heavy machinery load to off-peak hours (10PM - 6AM) to reduce peak tariffs.</p>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-primary" style="flex: 1;">Apply Tune</button>
+                    <button class="btn btn-outline" style="flex: 1;">Details</button>
+                </div>
+            </div>
+
+            <div class="rec-card glass-panel" style="border-left: 3px solid var(--neon-purple);">
+                <div class="rec-header">
+                    <span class="rec-title">HVAC Efficiency</span>
+                    <span class="badge">Critical</span>
+                </div>
+                <p class="rec-desc" style="margin-bottom: 1.5rem;">Pre-cool Zone A during solar peak to utilize excess renewable generation.</p>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-primary" style="flex: 1; background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));">Apply Tune</button>
+                    <button class="btn btn-outline" style="flex: 1;">Details</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-chart-card glass-panel">
+             <h3 style="margin-bottom: 1rem;">Optimization Trajectory</h3>
+             <div style="height: 300px; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.1); border-radius: 8px;">
+                 <p style="color: var(--text-secondary);">Trajectory visualization placeholder.</p>
+             </div>
+        </div>
+        
+    </main>
+</div>
+{% endblock %}

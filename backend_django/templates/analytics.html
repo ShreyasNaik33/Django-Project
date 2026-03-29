@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Analytics & Forecast - VoltFlow{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    {% include "sidebar.html" with active_tab="analytics" %}
+    
+    <main class="main-content">
+        <header class="dashboard-header">
+            <div>
+                <h1>Energy Analytics & Forecasting</h1>
+                <p style="color: var(--text-secondary); margin-top: 5px;">
+                    Predictive modeling utilizing historical consumption data
+                </p>
+            </div>
+            
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <div style="font-weight: 500;">{{ request.user.first_name|default:request.user.username }}</div>
+                    <div style="font-size: 0.8rem; color: var(--neon-purple);">AI active</div>
+                </div>
+                <div class="user-avatar">
+                    {{ request.user.first_name|default:request.user.username|make_list|first|upper }}
+                </div>
+            </div>
+        </header>
+
+        <!-- Charts Area -->
+        <div class="main-chart-card glass-panel" style="margin-bottom: 2rem;">
+            <div class="chart-header">
+                <h3 style="font-size: 1.2rem;">48-Hour Predictive Forecast</h3>
+                <div class="badge" style="background: rgba(139, 92, 246, 0.2); color: var(--neon-purple);">94% Confidence</div>
+            </div>
+            <div style="position: relative; height: 450px; width: 100%;">
+                <canvas id="forecastChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card glass-panel purple" style="border-top: 3px solid var(--neon-purple);">
+                <div class="stat-title">Expected Peak Time</div>
+                <div class="stat-value">6:00 PM <span style="font-size: 1rem; color: var(--text-secondary);">Today</span></div>
+                <div class="stat-desc" style="color: var(--neon-purple);">Action required to shed load</div>
+            </div>
+            <div class="stat-card glass-panel" style="border-top: 3px solid var(--neon-blue);">
+                <div class="stat-title">Base Load Trend</div>
+                <div class="stat-value">12.4 <span style="font-size: 1rem; color: var(--text-secondary);">kW</span></div>
+                <div class="stat-desc">Remaining steady</div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script id="forecast-data" type="application/json">{{ forecastData|safe|default:"[]" }}</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        Chart.defaults.color = "rgba(148, 163, 184, 0.8)";
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        
+        let rawData = [];
+        try {
+            rawData = JSON.parse(document.getElementById('forecast-data').textContent);
+        } catch(e) {}
+        if(!rawData.length) return;
+        
+        const labels = rawData.map(d => {
+            const date = new Date(d.timestamp);
+            return date.getHours() + ':00';
+        });
+        
+        const predicted = rawData.map(d => d.predicted);
+        const lowerBound = rawData.map(d => d.lowerBound);
+        const upperBound = rawData.map(d => d.upperBound);
+        
+        const ctx = document.getElementById('forecastChart').getContext('2d');
+        
+        // Define gradients
+        const gradientPurple = ctx.createLinearGradient(0, 0, 0, 450);
+        gradientPurple.addColorStop(0, "rgba(139, 92, 246, 0.4)");
+        gradientPurple.addColorStop(1, "rgba(139, 92, 246, 0.0)");
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Upper Bound (+5%)',
+                        data: upperBound,
+                        borderColor: 'transparent',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        pointRadius: 0,
+                        fill: 1
+                    },
+                    {
+                        label: 'Predicted Consumption',
+                        data: predicted,
+                        borderColor: '#8b5cf6',
+                        backgroundColor: gradientPurple,
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: false,
+                        pointBackgroundColor: '#09090b',
+                        pointBorderColor: '#8b5cf6',
+                        pointBorderWidth: 2,
+                        pointRadius: 0,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: 'Lower Bound (-5%)',
+                        data: lowerBound,
+                        borderColor: 'transparent',
+                        backgroundColor: 'transparent',
+                        pointRadius: 0,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: { boxWidth: 12, usePointStyle: true, filter: (item, chart) => item.text === 'Predicted Consumption' }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#94a3b8',
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: true,
+                        boxPadding: 4,
+                        callbacks: {
+                            label: function(context) {
+                                if(context.dataset.label.includes('Bound')) return null; // hide bounds from tooltip
+                                return context.dataset.label + ': ' + context.parsed.y + ' kW';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { maxTicksLimit: 12 }
+                    },
+                    y: {
+                        grid: {
+                            color: "rgba(255, 255, 255, 0.03)",
+                            drawBorder: false
+                        },
+                        beginAtZero: true
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+            }
+        });
+    });
+</script>
+{% endblock %}
