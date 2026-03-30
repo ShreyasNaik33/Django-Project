@@ -4,14 +4,9 @@ A full-stack web application designed to forecast energy demand, optimize consum
 
 ## Backend Options
 
-This project provides two backend implementations:
+This project provides backend implementations using:
 
-### 1. Node.js (Express) - Default
-The default backend used for the AI Studio live preview.
-- **Location**: `server.ts`
-- **Run**: `npm run dev`
-
-### 2. Python (Django) - Alternative
+ Python (Django)
 A complete Django REST Framework implementation.
 - **Location**: `/backend_django`
 - **Setup**:
@@ -37,7 +32,7 @@ A complete Django REST Framework implementation.
 ## Tech Stack
 
 - **Frontend**: React 19, Vite, Tailwind CSS, Recharts, Framer Motion, Lucide Icons.
-- **Backend**: Node.js, Express, JWT Authentication, Multer.
+- **Backend**: Django, JWT Authentication, Multer.
 - **Database**: In-memory storage (simulated for demo).
 
 ## Setup Instructions
